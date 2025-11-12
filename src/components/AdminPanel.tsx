@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Shield, CheckCircle, XCircle, Loader2, UserCheck } from 'lucide-react';
+import { Shield, CheckCircle, XCircle, Loader2, UserCheck, Users } from 'lucide-react';
 import { connectWallet, switchToSepolia } from '../utils/blockchain';
 import { ethers } from 'ethers';
 import contractData from '../contracts/AcademicCredentials.json';
+import UserManagement from './auth/UserManagement';
 
 export default function AdminPanel() {
+  const [activeTab, setActiveTab] = useState<'blockchain' | 'users'>('users');
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [isOwner, setIsOwner] = useState(false);
   const [institutionAddress, setInstitutionAddress] = useState('');
@@ -118,12 +120,42 @@ export default function AdminPanel() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="bg-white rounded-lg shadow-lg p-8">
-        <div className="flex items-center mb-6">
-          <Shield className="w-8 h-8 text-blue-600 mr-3" />
-          <h2 className="text-2xl font-bold text-gray-900">Admin Panel</h2>
+    <div className="max-w-6xl mx-auto">
+      <div className="mb-6">
+        <div className="flex space-x-2 bg-white rounded-lg shadow p-2">
+          <button
+            onClick={() => setActiveTab('users')}
+            className={`flex-1 px-4 py-3 rounded-lg font-medium transition-colors flex items-center justify-center ${
+              activeTab === 'users'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <Users className="w-5 h-5 mr-2" />
+            User Management
+          </button>
+          <button
+            onClick={() => setActiveTab('blockchain')}
+            className={`flex-1 px-4 py-3 rounded-lg font-medium transition-colors flex items-center justify-center ${
+              activeTab === 'blockchain'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            <Shield className="w-5 h-5 mr-2" />
+            Blockchain Authorization
+          </button>
         </div>
+      </div>
+
+      {activeTab === 'users' && <UserManagement />}
+
+      {activeTab === 'blockchain' && (
+        <div className="bg-white rounded-lg shadow-lg p-8">
+          <div className="flex items-center mb-6">
+            <Shield className="w-8 h-8 text-blue-600 mr-3" />
+            <h2 className="text-2xl font-bold text-gray-900">Blockchain Authorization</h2>
+          </div>
 
         {!isOwner && walletAddress && (
           <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
@@ -270,7 +302,8 @@ export default function AdminPanel() {
             </p>
           </div>
         </div>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
